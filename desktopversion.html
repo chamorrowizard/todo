@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Epic Solana Dev Checklist — Job-Ready Roadmap</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.03);
+      --accent:#7c5cff;
+      --accent-2:#00e6b8;
+      --muted: #9aa4c0;
+      --card-glow: 0 10px 30px rgba(124,92,255,0.16);
+      --glass-border: rgba(255,255,255,0.06);
+      --glass-highlight: rgba(255,255,255,0.02);
+      --success:#19e6a6;
+      --danger:#ff6b6b;
+      --glass-blur: 10px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(124,92,255,0.12), transparent 6%),
+                  radial-gradient(900px 400px at 90% 80%, rgba(0,230,184,0.05), transparent 10%),
+                  var(--bg);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:28px;
+    }
+
+    /* Custom cursor */
+    .cursor{
+      position:fixed;pointer-events:none;z-index:99999;mix-blend-mode:screen;transform:translate(-50%,-50%);
+      transition:width .18s ease,height .18s ease,background .18s ease,transform .06s ease;
+      border-radius:999px;border:1px solid rgba(255,255,255,0.12);backdrop-filter: blur(6px);
+      display:flex;align-items:center;justify-content:center;
+    }
+    .cursor--dot{width:14px;height:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 22px rgba(124,92,255,0.25)}
+    .cursor--ring{width:46px;height:46px;background:transparent}
+
+    header{
+      display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:20px;
+    }
+    .brand{
+      display:flex;gap:14px;align-items:center
+    }
+    .logo{
+      width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      display:grid;place-items:center;box-shadow:var(--card-glow);backdrop-filter: blur(8px);border:1px solid var(--glass-border);
+    }
+    .logo svg{filter:drop-shadow(0 6px 30px rgba(124,92,255,0.18))}
+
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .controls{display:flex;gap:10px;align-items:center}
+    .btn{
+      padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid var(--glass-border);cursor:pointer;display:inline-flex;gap:8px;align-items:center
+    }
+    .btn.glow{box-shadow:0 8px 40px rgba(124,92,255,0.18);border:1px solid rgba(124,92,255,0.18)}
+
+    main{display:grid;grid-template-columns:360px 1fr;gap:20px}
+    @media (max-width:900px){main{grid-template-columns:1fr} .sidebar{order:2}}
+
+    /* SIDEBAR */
+    .sidebar{
+      border-radius:16px;padding:18px;background:linear-gradient(180deg,var(--glass),var(--glass-2));
+      border:1px solid var(--glass-border);backdrop-filter: blur(var(--glass-blur));position:relative;overflow:hidden
+    }
+    .profile{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .avatar{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-weight:700}
+
+    /* circular progress */
+    .progress-wrap{display:flex;gap:12px;align-items:center}
+    .radial{width:98px;height:98px;position:relative}
+    .radial svg{transform:rotate(-90deg)}
+    .radial .center{position:absolute;inset:0;display:grid;place-items:center}
+    .stat{font-size:18px;font-weight:700}
+    .muted{color:var(--muted);font-size:12px}
+
+    /* checklist area */
+    .board{padding:18px;border-radius:16px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid var(--glass-border);backdrop-filter:blur(8px)}
+    .phase{margin-bottom:18px;padding:14px;border-radius:12px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent);border:1px solid rgba(255,255,255,0.02);transition:transform .25s cubic-bezier(.2,.9,.2,1),box-shadow .25s}
+    .phase:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(2,6,23,0.6)}
+    .phase-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .phase-title{display:flex;gap:12px;align-items:center}
+    .phase-badge{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 8px 30px rgba(124,92,255,0.14)}
+    .phase-desc{color:var(--muted);font-size:13px}
+
+    .tasks{margin-top:12px;display:grid;gap:8px}
+    .task{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.0));transition:transform .18s}
+    .task:hover{transform:translateY(-6px) rotateX(2deg);box-shadow:0 12px 30px rgba(2,6,23,0.6)}
+    .task .check{width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);display:grid;place-items:center;cursor:pointer}
+    .task.done{opacity:0.6}
+    .task .meta{font-size:12px;color:var(--muted)}
+    .task h4{margin:0;font-size:14px}
+
+    .timeline{font-size:12px;padding:6px 8px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,0.02),transparent);border:1px solid rgba(255,255,255,0.02)}
+
+    /* filters */
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+    /* glowing floating element */
+    .float-cta{position:fixed;right:26px;bottom:26px;padding:14px 18px;border-radius:16px;background:linear-gradient(90deg,var(--accent),var(--accent-2));box-shadow:0 18px 60px rgba(124,92,255,0.18);cursor:pointer;border:1px solid rgba(255,255,255,0.06);z-index:200}
+
+    /* small utility */
+    .tiny{font-size:12px;color:var(--muted)}
+    .stretch{width:100%}
+
+    /* z-index animated panels */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:1000}
+    .modal.show{display:flex}
+    .modal .card{width:720px;max-width:96%;padding:20px;border-radius:14px;background:linear-gradient(180deg, rgba(8,10,20,0.95), rgba(8,10,20,0.97));border:1px solid rgba(255,255,255,0.03);box-shadow:0 40px 120px rgba(2,6,23,0.9)}
+
+    /* animations */
+    @keyframes pulse-glow{0%{box-shadow:0 8px 30px rgba(124,92,255,0.12)}50%{box-shadow:0 18px 60px rgba(124,92,255,0.22)}100%{box-shadow:0 8px 30px rgba(124,92,255,0.12)}}
+
+    /* tiny responsiveness tweaks */
+    @media (max-width:520px){
+      .logo{width:48px;height:48px;border-radius:12px}
+      .brand h1{font-size:16px}
+      .radial{width:80px;height:80px}
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="cursor" id="cursor">
+      <div class="cursor--ring"></div>
+      <div class="cursor--dot"></div>
+    </div>
+
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden>
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#g)"/><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#00e6b8"/></linearGradient></defs></svg>
+        </div>
+        <div>
+          <h1>Epic Solana Dev Checklist</h1>
+          <p class="lead">UX-tested, animated, and checkpointed — job-ready Solana developer roadmap with timelines.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn glow" id="resetBtn">Reset Progress</button>
+        <button class="btn" id="exportBtn">Export JSON</button>
+        <button class="btn" id="printBtn">Print / Save PDF</button>
+      </div>
+    </header>
+
+    <main>
+      <aside class="sidebar">
+        <div class="profile">
+          <div class="avatar">SD</div>
+          <div>
+            <div style="font-weight:700">Solana Dev — Roadmap</div>
+            <div class="tiny">High-signal checklist — interactive</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="radial" id="radial">
+            <svg width="98" height="98" viewBox="0 0 100 100">
+              <defs>
+                <linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#00e6b8"/></linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.06)" stroke-width="10" fill="none"></circle>
+              <circle cx="50" cy="50" r="42" id="progressCircle" stroke="url(#lg)" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="263" stroke-dashoffset="263"></circle>
+            </svg>
+            <div class="center">
+              <div style="text-align:center">
+                <div class="stat" id="percent">0%</div>
+                <div class="muted">Complete</div>
+              </div>
+            </div>
+          </div>
+          <div style="flex:1">
+            <div class="tiny">Time estimate:</div>
+            <div style="font-weight:700">6–12 months (part-time → full job-ready)</div>
+            <div style="height:10px"></div>
+            <div class="tiny">Tips: build projects, test locally, write tests, make docs.</div>
+          </div>
+        </div>
+
+        <hr style="margin:16px 0;border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.03),transparent)">
+
+        <div class="filters">
+          <div class="timeline">All</div>
+          <div class="timeline">Beginner</div>
+          <div class="timeline">Intermediate</div>
+          <div class="timeline">Advanced</div>
+        </div>
+
+        <footer>
+          <div style="margin-top:12px">Quick actions</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" id="expandAll">Expand all</button>
+            <button class="btn" id="collapseAll">Collapse all</button>
+          </div>
+        </footer>
+      </aside>
+
+      <section class="board">
+        <!-- Phases will be injected here -->
+        <div id="phases"></div>
+      </section>
+
+    </main>
+
+    <div class="float-cta" id="help" title="Helpful tips">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10" stroke="white" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="modal" id="modal">
+      <div class="card">
+        <h3>Exported JSON</h3>
+        <pre id="exportArea" style="white-space:pre-wrap;max-height:420px;overflow:auto;padding:8px;border-radius:8px;background:#070816;border:1px solid rgba(255,255,255,0.02)"></pre>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+          <button class="btn" id="closeModal">Close</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ---------- DATA: Phases & Tasks (job-ready Solana developer) ----------
+    const PHASES = [
+      {
+        id:'phase-1',title:'Phase 1 — Core Web Foundations',desc:'Be comfortable with web development + JavaScript fundamentals.',timeline:'1–1.5 months',items:[
+          {id:'p1-js-basics',title:'JavaScript: variables, functions, loops, arrays, objects',time:'4–6 weeks'},
+          {id:'p1-dom',title:'DOM manipulation, events, Fetch API, async/await',time:'1–2 weeks'},
+          {id:'p1-projects',title:'Build small apps: To-do, Weather (API), small game',time:'ongoing'}
+        ]
+      },
+      {
+        id:'phase-2',title:'Phase 2 — TypeScript + Modern Frontend',desc:'Write scalable, typed frontend code + React.',timeline:'1 month',items:[
+          {id:'p2-ts-basic',title:'TypeScript: types, interfaces, generics',time:'2–3 weeks'},
+          {id:'p2-react-hooks',title:'React: hooks, state, router, custom hooks',time:'3–5 weeks'},
+          {id:'p2-deploy',title:'Deploy React app; CI basics',time:'1 week'}
+        ]
+      },
+      {
+        id:'phase-3',title:'Phase 3 — Blockchain Basics',desc:'Understand blockchain fundamentals.',timeline:'3–4 weeks',items:[
+          {id:'p3-chain-fund',title:'Blockchain fundamentals: consensus, wallets, transactions',time:'1–2 weeks'},
+          {id:'p3-decentral',title:'Decentralization: on-chain vs off-chain, dApps',time:'1–2 weeks'}
+        ]
+      },
+      {
+        id:'phase-4',title:'Phase 4 — Rust Foundations',desc:'Learn Rust to write Solana programs (smart contracts).',timeline:'1–1.5 months',items:[
+          {id:'p4-rust-basics',title:'Rust: ownership, borrowing, structs, enums',time:'3–5 weeks'},
+          {id:'p4-rust-cli',title:'Build CLI projects and get comfy with borrow checker',time:'1–2 weeks'}
+        ]
+      },
+      {
+        id:'phase-5',title:'Phase 5 — Solana Development Basics',desc:'Understand Solana internals and web3.js.',timeline:'4–6 weeks',items:[
+          {id:'p5-arch',title:'Solana architecture: accounts, PDAs, rent, CPI',time:'1 week'},
+          {id:'p5-cli',title:'Solana CLI & local validator (solana-test-validator)',time:'1 week'},
+          {id:'p5-web3',title:'web3.js: connect wallets, send SOL, SPL tokens',time:'2–3 weeks'}
+        ]
+      },
+      {
+        id:'phase-6',title:'Phase 6 — Anchor Framework',desc:'Write full Solana smart contracts using Anchor.',timeline:'4–6 weeks',items:[
+          {id:'p6-anchor-basics',title:'Anchor basics: accounts, instructions, IDL',time:'1–2 weeks'},
+          {id:'p6-anchor-tests',title:'Testing Anchor programs with TypeScript (Mocha)',time:'2–3 weeks'},
+          {id:'p6-anchor-advanced',title:'PDAs, CPI, security best practices',time:'1 week'}
+        ]
+      },
+      {
+        id:'phase-7',title:'Phase 7 — Build Full Solana dApps',desc:'Build employer-interesting projects.',timeline:'1–2 months',items:[
+          {id:'p7-wallet-ui',title:'Wallet integration (Phantom), signing flows',time:'1–2 weeks'},
+          {id:'p7-nft',title:'NFT minting site (Metaplex), metadata handling',time:'2–3 weeks'},
+          {id:'p7-market',title:'Marketplace, escrow, token swaps (Jupiter SDK)',time:'2–3 weeks'}
+        ]
+      },
+      {
+        id:'phase-8',title:'Phase 8 — Ecosystem Tools & APIs',desc:'Use production SDKs and RPCs.',timeline:'2–4 weeks',items:[
+          {id:'p8-apis',title:'Helius, QuickNode, Triton, Webhook patterns',time:'1–2 weeks'},
+          {id:'p8-sdks',title:'Metaplex, Raydium, Jupiter, Solana Pay',time:'1–2 weeks'}
+        ]
+      },
+      {
+        id:'phase-9',title:'Phase 9 — DevOps & Version Control',desc:'Ship code and tests safely.',timeline:'1–2 weeks',items:[
+          {id:'p9-git',title:'Git, PRs, branching, clean README',time:'1 week'},
+          {id:'p9-tests',title:'Unit & integration tests for programs + clients',time:'1 week'}
+        ]
+      },
+      {
+        id:'phase-10',title:'Phase 10 — Job Prep',desc:'Portfolio, interviews, audits.',timeline:'2–4 weeks',items:[
+          {id:'p10-portfolio',title:'3–5 production-ready Solana apps in GitHub',time:'2–4 weeks'},
+          {id:'p10-interview',title:'Interview prep: Rust, JS, Solana architecture',time:'1–2 weeks'}
+        ]
+      }
+    ];
+
+    // ---------- State & persistence ----------
+    const STORAGE_KEY = 'solana_dev_checklist_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+    function saveState(){localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateProgress();}
+    function resetState(){state = {}; localStorage.removeItem(STORAGE_KEY); renderPhases(); updateProgress();}
+
+    // ---------- Render UI ----------
+    const phasesEl = document.getElementById('phases');
+
+    function renderPhases(){
+      phasesEl.innerHTML = '';
+      PHASES.forEach(phase => {
+        const ph = document.createElement('div');
+        ph.className = 'phase';
+
+        const head = document.createElement('div');
+        head.className = 'phase-head';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'phase-title';
+
+        const badge = document.createElement('div'); badge.className='phase-badge';
+        badge.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2 L20 8 V16 L12 22 L4 16 V8 Z" fill="white" opacity="0.06"></path></svg>`;
+        const info = document.createElement('div');
+        info.innerHTML = `<div style="font-weight:700">${phase.title}</div><div class="phase-desc">${phase.desc}</div>`;
+        titleWrap.appendChild(badge);titleWrap.appendChild(info);
+
+        const right = document.createElement('div');
+        right.style.textAlign='right';
+        right.innerHTML = `<div class="tiny">${phase.timeline}</div><div class="tiny">${phase.items.length} tasks</div>`;
+
+        head.appendChild(titleWrap);head.appendChild(right);
+
+        ph.appendChild(head);
+
+        const tasks = document.createElement('div'); tasks.className='tasks';
+
+        phase.items.forEach(task=>{
+          const t = document.createElement('div'); t.className='task';
+          if(state[task.id] && state[task.id].done) t.classList.add('done');
+
+          const check = document.createElement('div'); check.className='check';
+          check.innerHTML = state[task.id] && state[task.id].done ? '✓' : '';
+          check.addEventListener('click',()=>{
+            state[task.id] = state[task.id]||{}; state[task.id].done = !state[task.id].done; 
+            if(state[task.id].done) t.classList.add('done'); else t.classList.remove('done');
+            check.innerHTML = state[task.id].done ? '✓' : '';
+            saveState();
+          });
+
+          const meta = document.createElement('div'); meta.style.flex='1';
+          meta.innerHTML = `<h4>${task.title}</h4><div class="meta"><span class="timeline">${task.time}</span></div>`;
+
+          const actions = document.createElement('div'); actions.style.display='flex';actions.style.flexDirection='column';actions.style.gap='6px';
+          const noteBtn = document.createElement('button'); noteBtn.className='btn'; noteBtn.style.padding='6px 8px'; noteBtn.textContent='note';
+          noteBtn.addEventListener('click',()=>{
+            const note = prompt('Quick note for this task', (state[task.id]||{}).note||'');
+            state[task.id] = state[task.id]||{}; state[task.id].note = note; saveState();
+          });
+          actions.appendChild(noteBtn);
+
+          t.appendChild(check); t.appendChild(meta); t.appendChild(actions);
+          tasks.appendChild(t);
+        });
+
+        ph.appendChild(tasks);
+        phasesEl.appendChild(ph);
+      });
+    }
+
+    // ---------- Progress calculation ----------
+    function updateProgress(){
+      const total = PHASES.flatMap(p=>p.items).length;
+      const done = PHASES.flatMap(p=>p.items).filter(it=>state[it.id] && state[it.id].done).length;
+      const pct = Math.round((done/total)*100)||0;
+      document.getElementById('percent').textContent = pct + '%';
+      const circle = document.getElementById('progressCircle');
+      const dash = 2*Math.PI*42;
+      const offset = dash - (dash * pct/100);
+      circle.style.strokeDashoffset = offset;
+    }
+
+    // ---------- Controls ----------
+    document.getElementById('resetBtn').addEventListener('click',()=>{
+      if(confirm('Reset all checklist progress?')){resetState();}
+    });
+    document.getElementById('exportBtn').addEventListener('click',()=>{
+      document.getElementById('exportArea').textContent = JSON.stringify(state, null, 2);
+      document.getElementById('modal').classList.add('show');
+    });
+    document.getElementById('closeModal').addEventListener('click',()=>document.getElementById('modal').classList.remove('show'));
+    document.getElementById('printBtn').addEventListener('click',()=>window.print());
+    document.getElementById('expandAll').addEventListener('click',()=>{document.querySelectorAll('.phase').forEach(el=>el.style.transform='translateY(0)')});
+    document.getElementById('collapseAll').addEventListener('click',()=>{document.querySelectorAll('.phase').forEach(el=>el.style.transform='')});
+
+    // ---------- Initial render ----------
+    renderPhases(); updateProgress();
+
+    // ---------- Fancy custom cursor & interactions ----------
+    const cursor = document.getElementById('cursor');
+    const ring = cursor.querySelector('.cursor--ring');
+    const dot = cursor.querySelector('.cursor--dot');
+    document.addEventListener('mousemove',e=>{
+      cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px';
+    });
+    document.addEventListener('mousedown',()=>{ cursor.style.transform='translate(-50%,-50%) scale(.85)'});
+    document.addEventListener('mouseup',()=>{ cursor.style.transform='translate(-50%,-50%) scale(1)'});
+
+    // Magnetic hover on buttons
+    document.querySelectorAll('.btn').forEach(btn=>{
+      btn.addEventListener('mouseenter',()=>{ring.style.transform='scale(1.2)'; dot.style.transform='scale(0.75)';});
+      btn.addEventListener('mouseleave',()=>{ring.style.transform='scale(1)'; dot.style.transform='scale(1)';});
+    });
+
+    // small tilt effect on .task hover for 3d feel
+    document.addEventListener('mousemove',e=>{
+      document.querySelectorAll('.task').forEach(el=>{
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width/2; const cy = r.top + r.height/2;
+        const dx = (e.clientX - cx)/r.width; const dy = (e.clientY - cy)/r.height;
+        el.style.transform = `translateY(-6px) rotateX(${dy*3}deg) rotateY(${dx*4}deg)`;
+      })
+    });
+
+    // reduce motion for accessibility
+    if(window.matchMedia('(prefers-reduced-motion)').matches){document.querySelectorAll('.task').forEach(el=>el.style.transition='none')}
+
+    // Save before unload
+    window.addEventListener('beforeunload',saveState);
+
+  </script>
+</body>
+</html>
+>

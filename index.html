@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Epic Solana Dev Checklist — Full Build</title>
+  <style>
+    :root{
+      --bg:#071025;--card:#0b1220;--muted:#9aa4c0;--glass:rgba(255,255,255,0.02);
+      --accent-1:#7c5cff;--accent-2:#00e6b8;--success:#19e6a6;--danger:#ff6b6b;--radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;padding:18px;font-family:Inter,system-ui;background:linear-gradient(180deg,var(--bg),#020417);color:#e6eef8;-webkit-text-size-adjust:100%}
+    h1{font-size:clamp(20px,4vw,26px);margin:0}
+    .lead{font-size:clamp(13px,2.6vw,15px);color:var(--muted)}
+    .container{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+    @media(min-width:900px){.container{flex-direction:row}}
+    header{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--accent-1),var(--accent-2));display:grid;place-items:center;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,0.3)}
+    .controls{display:flex;gap:8px}
+    .btn{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:#fff;font-size:13px}
+    .main{display:flex;flex-direction:column;gap:14px}
+    @media(min-width:900px){.main{flex-direction:row}}
+    .sidebar{flex:0 0 320px;padding:14px;border-radius:var(--radius);background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.05)}
+    .board{flex:1;padding:14px;border-radius:var(--radius);background:var(--glass);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.05)}
+    .progress{display:flex;gap:12px;align-items:center;margin:10px 0}
+    .radial{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,0.05);background:rgba(255,255,255,0.02)}
+    .percent{font-weight:700}
+    .phase{margin-bottom:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02)}
+    .phase-head{width:100%;padding:12px;background:none;border:0;color:#fff;display:flex;justify-content:space-between;cursor:pointer}
+    .phase-body{display:none;padding:12px;border-top:1px solid rgba(255,255,255,0.05)}
+    .phase.open .phase-body{display:block}
+    .task{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,0.02);margin-bottom:8px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.05)}
+    .task h4{margin:0;font-size:14px}
+    .timeline{font-size:12px;color:var(--muted)}
+    .check{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:none;border:1px solid rgba(255,255,255,0.08);cursor:pointer}
+    .check.done{background:linear-gradient(135deg,var(--accent-1),var(--accent-2));color:#021018}
+    .sticky-actions{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:rgba(0,0,0,0.5);padding:10px;border-radius:14px}
+    @media(min-width:900px){.sticky-actions{display:none}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">SD</div>
+        <div>
+          <h1>Epic Solana Dev Checklist</h1>
+          <div class="lead">Complete roadmap → JS → TS → React → Web3 → Solana → Smart Contracts → Rust → DApps</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="exportBtn">Export</button>
+        <button class="btn" id="printBtn">Print</button>
+      </div>
+    </header>
+
+    <div class="main">
+      <aside class="sidebar">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+          <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent-1),var(--accent-2));display:grid;place-items:center;font-weight:700">SD</div>
+          <div>
+            <strong>Solana Dev Path</strong>
+            <div class="phase-sub" style="font-size:13px;color:var(--muted)">Job-ready ~ 6–12 months</div>
+          </div>
+        </div>
+
+        <div class="progress">
+          <div class="radial"><div id="percent" class="percent">0%</div></div>
+          <div style="flex:1;font-size:13px;color:var(--muted)">Your tracked progress is saved locally.</div>
+        </div>
+
+        <hr style="opacity:.1;margin:12px 0">
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="expandAll">Open all</button>
+          <button class="btn" id="collapseAll">Close all</button>
+          <button class="btn" id="resetBtn">Reset</button>
+        </div>
+      </aside>
+
+      <section class="board" id="board"></section>
+    </div>
+  </div>
+
+  <div class="sticky-actions">
+    <button class="btn" id="helpBtn">Help</button>
+    <button class="btn" id="nextBtn">Next</button>
+  </div>
+
+  <script>
+    const PHASES = [
+      {
+        id:"js", title:"JavaScript Fundamentals", timeline:"3–6 weeks", desc:"Core web foundation",
+        items:[
+          {id:"js-vars", title:"Variables, scopes, closures", time:"3 days"},
+          {id:"js-func", title:"Functions, arrow functions", time:"2 days"},
+          {id:"js-arr", title:"Arrays, map/filter/reduce", time:"4 days"},
+          {id:"js-async", title:"Async/await & Promises", time:"4 days"},
+          {id:"js-dom", title:"DOM & Events", time:"1 week"}
+        ]
+      },
+      {
+        id:"ts", title:"TypeScript Essentials", timeline:"2–4 weeks", desc:"Strong typing skills",
+        items:[
+          {id:"ts-basic", title:"Types, interfaces, generics", time:"5 days"},
+          {id:"ts-tooling", title:"Config, ts-node, build", time:"3 days"},
+          {id:"ts-advanced", title:"Narrowing, utility types", time:"1 week"}
+        ]
+      },
+      {
+        id:"react", title:"React + Modern UI", timeline:"3–6 weeks", desc:"Frontend framework mastery",
+        items:[
+          {id:"react-core", title:"Components, props, state", time:"1 week"},
+          {id:"react-hooks", title:"Hooks & Context", time:"1 week"},
+          {id:"react-router", title:"Routing", time:"3 days"},
+          {id:"react-ui", title:"UI libraries, animations", time:"1 week"}
+        ]
+      },
+      {
+        id:"web3", title:"Web3.js + Wallets", timeline:"2–4 weeks", desc:"Blockchain integration essentials",
+        items:[
+          {id:"web3-wallet", title:"Phantom wallet connection", time:"3 days"},
+          {id:"web3-trans", title:"Transactions & signatures", time:"1 week"},
+          {id:"web3-rpc", title:"RPC calls & providers", time:"5 days"}
+        ]
+      },
+      {
+        id:"sol", title:"Solana Foundations", timeline:"4–8 weeks", desc:"Core Solana concepts",
+        items:[
+          {id:"sol-accounts", title:"Accounts model & PDAs", time:"1 week"},
+          {id:"sol-tx", title:"Instructions & CPI", time:"1 week"},
+          {id:"sol-tokens", title:"SPL tokens basics", time:"5 days"}
+        ]
+      },
+      {
+        id:"rust", title:"Rust Programming", timeline:"6–12 weeks", desc:"Smart contract language",
+        items:[
+          {id:"rust-basic", title:"Syntax, ownership, borrowing", time:"2 weeks"},
+          {id:"rust-adv", title:"Traits, lifetimes", time:"2 weeks"},
+          {id:"rust-tools", title:"Cargo, crates", time:"1 week"}
+        ]
+      },
+      {
+        id:"anchor", title:"Anchor Framework", timeline:"4–6 weeks", desc:"Solana smart contract framework",
+        items:[
+          {id:"anc-setup", title:"Workspace, provider, IDL", time:"1 week"},
+          {id:"anc-prog", title:"Programs, accounts", time:"2 weeks"},
+          {id:"anc-tests", title:"Testing suite", time:"1 week"}
+        ]
+      },
+      {
+        id:"dapps", title:"DApps + SDKs", timeline:"4–8 weeks", desc:"Full-stack Solana apps",
+        items:[
+          {id:"dapp-ui", title:"React + Wallet adapters", time:"1 week"},
+          {id:"dapp-sdk", title:"Using Metaplex & SPL SDKs", time:"2 weeks"},
+          {id:"dapp-final", title:"Deploy a full DApp", time:"2 weeks"}
+        ]
+      }
+    ];
+
+    const STORAGE='solana_mobile_check_v1';
+    let state=JSON.parse(localStorage.getItem(STORAGE)||'{}');
+    const board=document.getElementById('board');
+
+    function render(){
+      board.innerHTML='';
+      PHASES.forEach(p=>{
+        const ph=document.createElement('article');ph.className='phase';ph.id=p.id;
+        const head=document.createElement('button');head.className='phase-head';head.innerHTML=`<div><strong>${p.title}</strong><div style='font-size:12px;color:var(--muted)'>${p.timeline}</div></div><div>▸</div>`;
+        head.onclick=()=>ph.classList.toggle('open');
+        const body=document.createElement('div');body.className='phase-body';
+        p.items.forEach(it=>{
+          const t=document.createElement('div');t.className='task';
+          const chk=document.createElement('button');chk.className='check';if(state[it.id]?.done){chk.classList.add('done');chk.textContent='✓'}
+          chk.onclick=()=>{state[it.id]={done:!state[it.id]?.done};chk.classList.toggle('done');chk.textContent=state[it.id].done?'✓':'';localStorage.setItem(STORAGE,JSON.stringify(state));updateProgress()};
+          const meta=document.createElement('div');meta.style.flex='1';meta.innerHTML=`<h4>${it.title}</h4><div class='timeline'>${it.time}</div>`;
+          const note=document.createElement('button');note.className='btn';note.textContent='note';note.onclick=()=>{const n=prompt('Note:',state[it.id]?.note||'');state[it.id]={...(state[it.id]||{}),note:n};localStorage.setItem(STORAGE,JSON.stringify(state))};
+          t.append(chk,meta,note);
+          body.appendChild(t);
+        });
+        ph.append(head,body);
+        board.appendChild(ph);
+      });
+      updateProgress();
+    }
+
+    function updateProgress(){
+      const total=PHASES.flatMap(p=>p.items).length;
+      const done=PHASES.flatMap(p=>p.items).filter(it=>state[it.id]?.done).length;
+      document.getElementById('percent').textContent=Math.round(done/total*100)+'%';
+    }
+
+    document.getElementById('expandAll').onclick=()=>document.querySelectorAll('.phase').forEach(x=>x.classList.add('open'));
+    document.getElementById('collapseAll').onclick=()=>document.querySelectorAll('.phase').forEach(x=>x.classList.remove('open'));
+    document.getElementById('resetBtn').onclick=()=>{if(confirm('Reset?')){state={};localStorage.removeItem(STORAGE);render()}};
+    document.getElementById('exportBtn').onclick=()=>navigator.clipboard.writeText(JSON.stringify(state,null,2)).then(()=>alert('Copied JSON!'));
+    document.getElementById('printBtn').onclick=()=>window.print();
+    document.getElementById('nextBtn').onclick=()=>{
+      const next=PHASES.flatMap(p=>p.items).find(it=>!state[it.id]?.done);
+      if(!next) return alert('All done!');
+      document.getElementById(next.id.split('-')[0]).scrollIntoView({behavior:'smooth'});
+      alert('Next: '+next.title);
+    };
+
+    render();
+  </script>
+</body>
+</html>
